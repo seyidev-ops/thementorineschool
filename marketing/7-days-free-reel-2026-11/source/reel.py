@@ -120,7 +120,7 @@ def s_list(img, d, t, L):
     place_photo(img, 'p5_notes_front_final', t, L, width=880, head_y=1160)
     e = typed(d, W / 2, 270, [('Your free ', fH2, INK), ('7 days', fH2i, GREEN)], 0.15, t)
     for i, it in enumerate(ITEMS):
-        t0 = e + 0.25 + i * 1.05; y = 420 + i * 158
+        t0 = [0.35, 2.7, 5.5, 8.4][i]; y = 420 + i * 158      # as each is spoken
         card(img, 110, y, 860, 128, P(t, t0, t0 + 0.4))
         if t >= t0 + 0.15:
             tick(d, 180, y + 64, 26)
@@ -140,7 +140,11 @@ def s_cta(img, d, t, L):
     pill(img, W / 2, 470, 'thementorineschool.com', F(SANS_B, int(46 * pulse)), GREEN, p=p, padx=50)
     typed(d, W / 2, 590, [('7 days  ·  any one course  ·  one email', fSmall, SOFT)], e + 0.6, t, caret=False)
 
-SCENES = [(s_hook, 4.6), (s_problem, 5.2), (s_offer, 4.8), (s_list, 7.4), (s_partner, 5.4), (s_cta, 6.2)]
+import json
+VO_PRE = 0.3
+VO = json.load(open(os.path.join(D, 'vo', 'durs.json')))
+BASE = [4.6, 5.2, 4.8, 7.4, 5.4, 6.2]
+SCENES = [(fn, max(b, VO_PRE + v + 0.7)) for fn, b, v in zip([s_hook, s_problem, s_offer, s_list, s_partner, s_cta], BASE, VO)]
 TOTAL = sum(L for _, L in SCENES)
 
 def frame(T):
@@ -193,8 +197,16 @@ if __name__ == '__main__':
     sys.path.insert(0, '/tmp/claude-0/kit'); from engine import music
     dur = TOTAL + 0.5; mus = os.path.join(D, 'out', 'music.wav')
     music(mus, dur, [[45, 52, 57, 61], [42, 49, 54, 57], [47, 54, 59, 62], [44, 52, 56, 59]], 0.375)
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', sil, '-i', mus, '-filter_complex',
-                    f'[1:a]volume=0.55,afade=t=out:st={dur-1.2}:d=1.2[a]', '-map', '0:v', '-map', '[a]',
+    # British male voice-over (en-GB-RyanNeural), each line at its scene start, music ducked under it
+    ins, fl, acc = [], [], 0.5
+    for i, (fn, L) in enumerate(SCENES):
+        ms = int((acc + VO_PRE) * 1000); ins += ['-i', os.path.join(D, 'vo', f'{i}.wav')]
+        fl.append(f'[{i+2}:a]aformat=sample_rates=44100:channel_layouts=stereo,adelay={ms}|{ms},volume=1.5[v{i}]'); acc += L
+    n = len(SCENES)
+    fc = (';'.join(fl) + ';' + ''.join(f'[v{i}]' for i in range(n)) + f'amix=inputs={n}:normalize=0,apad=whole_dur={dur},asplit[vo1][vo2];'
+          f'[1:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.32[mu];[mu][vo2]sidechaincompress=threshold=0.04:ratio=6:attack=20:release=450[md];'
+          f'[md][vo1]amix=inputs=2:normalize=0,alimiter=limit=0.95,afade=t=out:st={dur-1.2}:d=1.2,atrim=0:{dur}[a]')
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', sil, '-i', mus] + ins + ['-filter_complex', fc, '-map', '0:v', '-map', '[a]',
                     '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart',
                     os.path.join(D, 'out', 'Mentorine-7-Days-Free-Reel.mp4')], check=True)
     print('done')
