@@ -84,9 +84,10 @@ var track = MS.findTrack(course);
 var syl = course && MS.getSyllabus(course);
 var trainingUrl = (track && track.training) || (syl && syl.training);
 
-if (student && student.codeVerified && trainingUrl && student.course === course) {
+if (student && course && MS.isUnlocked(course) && trainingUrl) {
+  if (student.course !== course) MS.switchCourse(course);
   location.replace(trainingUrl);
-} else if (student && (!trainingUrl || student.course !== course)) {
+} else if (student && (!trainingUrl || (student.course !== course && !student.allCourses))) {
   // no training portal for this course, or not their course
   location.replace('dashboard.html');
 } else if (viaErj) {
@@ -97,6 +98,9 @@ if (student && student.codeVerified && trainingUrl && student.course === course)
     '. Your 90-day Mentorine access begins the moment you activate.';
   document.getElementById('gateHint').innerHTML =
     'Included free with Remote Job Foundation Training (Stages 1–4). No extra payment needed. Need your code? Contact ERJ admissions.';
+} else if (student && student.trialStarted && MS.codeStatus().state === 'expired') {
+  document.getElementById('gateTitle').innerHTML = 'Your free 7 days <em class="ac">are up</em>.';
+  document.getElementById('gateSub').innerHTML = 'Thank you for learning with us. <a class="link-quiet" href="index.html#pricing">Become a partner</a> to open every course again — then enter the code we email you here.';
 } else if (track) {
   document.getElementById('gateSub').innerHTML =
     'Enter the unique access code for <strong>' + track.name + '</strong>, issued by admissions after your payment is confirmed.';
@@ -116,6 +120,8 @@ document.getElementById('gateForm').addEventListener('submit', function(e){
       why === 'revoked'   ? 'This code is no longer active. Please contact admissions on WhatsApp.' :
       why === 'wrongtrack'? 'That code belongs to a different track. Check you are on the right course, or chat with admissions.' :
       why === 'nostudent' ? 'Please register for this track first, then enter your code here.' :
+      why === 'wrongemail'? 'This partner code belongs to a different email. Log in with the email you used on Paystack.' :
+      why === 'used'      ? 'You have already used this code on this account.' :
       (why === 'format' || why === 'badsig') ? "That code doesn't look right. Check it carefully — codes look like MS-XXXX-30-XXXX-XXXX." :
       "That code doesn't match. Check it carefully — or chat with admissions if you haven't received yours.";
     errEl.style.display = 'block';

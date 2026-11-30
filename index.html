@@ -124,6 +124,14 @@ document.documentElement.setAttribute("data-theme",r);})();</script>
 .tier-points{list-style:none;padding:0;margin:0 0 1.1rem;display:flex;flex-direction:column;gap:.4rem}
 .tier-points li{font-size:.82rem;color:var(--ink-soft);padding-left:1.2rem;position:relative;line-height:1.35}
 .tier-points li::before{content:"";position:absolute;left:0;top:.42em;width:.55rem;height:.32rem;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+.tier .price .usd{font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:400;color:var(--ink-faint);margin-left:.35rem}
+.partner-head{text-align:center;max-width:640px;margin:2.6rem auto 1.2rem}
+.partner-head .ph-k{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+.partner-head h3{font-family:'Fraunces',serif;font-weight:500;font-size:clamp(1.35rem,3.4vw,1.8rem);margin:.4rem 0 .5rem}
+.partner-head p{color:var(--ink-soft);font-size:.95rem}
+.partner-note{text-align:center;color:var(--ink-faint);font-size:.82rem;margin:1rem 0 0}
+.how-steps{margin:.6rem 0 1.1rem 1.2rem;color:var(--ink-soft);font-size:.92rem;display:flex;flex-direction:column;gap:.4rem}
+.how-steps li::marker{color:var(--accent);font-weight:600}
 .tier.hl{border-color:color-mix(in srgb, var(--accent) 50%, transparent)}
 .tier .pick{margin-top:auto}
 /* persuasive standalone CTA */
@@ -373,83 +381,95 @@ document.documentElement.setAttribute("data-theme",r);})();</script>
 <section class="section" id="pricing">
   <div class="wrap">
     <div class="section-head">
-      <div class="kicker">Registration &amp; Investment</div>
-      <h2>Every pack is <em class="ac">self-study</em>. Choose how long you need.</h2>
-      <p>All packs are self-paced and give you a complete career track. The only difference is the access window and the fee. Every pack earns you a <strong>verified certificate on completion of your capstone project</strong>.</p>
+      <div class="kicker">Free to learn &middot; Kept free by partners</div>
+      <h2>Learning here is <em class="ac">free</em>. Partners keep it that way.</h2>
+      <p>Start any course free for 7 days. After that, partner with us from &#8358;5,000. Your partnership pays for hosting, new course uploads and logistics, so the next person can start learning for free too.</p>
     </div>
 
-    <!-- LEAD OFFER: Self-Study 30-day, first -->
+    <!-- FREE STARTER -->
     <div class="standalone-cta" id="standalone" data-live="off">
-      <div class="sa-badge">Offer &middot; Save ₦100,000</div>
+      <div class="sa-badge">Start here &middot; Free</div>
       <div class="sa-body">
         <div class="sa-left">
-          <span class="sa-kicker">Starter Pack &middot; Self-Study</span>
-          <h3 class="sa-title">A whole career track, on your own — now ₦50,000.</h3>
-          <p class="sa-sub">The quickest, most affordable way in. Get one complete track &mdash; the Career Path Document plus every course in it &mdash; and study solo, at your pace.</p>
+          <span class="sa-kicker">Free Starter</span>
+          <h3 class="sa-title">Any one course, free for 7 days.</h3>
+          <p class="sa-sub">No card and no payment. Register with your email and start learning straight away.</p>
           <ul class="sa-points">
-            <li>The full Career Path Document</li>
-            <li>Every course &amp; lesson in the track</li>
-            <li>Verified certificate on capstone completion</li>
-            <li>Instant access &mdash; pay, send proof, start</li>
+            <li>Choose any one of 40+ courses</li>
+            <li>Full lessons and practicals</li>
+            <li>Opens the moment you register</li>
+            <li>One free start per email</li>
           </ul>
-          <p class="sa-fine">Self-study, at your own pace. 30 days of access. Need longer? See the extended packs below.</p>
         </div>
         <div class="sa-right">
-          <span class="sa-price-label">Limited offer</span>
-          <span class="sa-price">&#8358;50,000</span>
-          <span class="sa-per"><s style="color:var(--ink-faint)">&#8358;150,000</s> &middot; per track &middot; 30 days</span>
-          <a class="btn sa-btn" href="register.html?plan=standalone">Start my track <span class="arr">&rarr;</span></a>
-          <span class="sa-urgency">Offer closes 31 December 2026</span>
+          <span class="sa-price-label">Free Starter</span>
+          <span class="sa-price">&#8358;0</span>
+          <span class="sa-per">7 days &middot; one course &middot; one email</span>
+          <a class="btn sa-btn" href="register.html?plan=free">Start free <span class="arr">&rarr;</span></a>
         </div>
       </div>
     </div>
 
-    <p style="text-align:center;color:var(--ink-faint);font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;margin:2rem 0 1rem">Need more time? Extended self-study packs</p>
+    <div class="partner-head">
+      <span class="ph-k">After your free 7 days</span>
+      <h3>Partner with us. Keep learning, and help someone else start.</h3>
+      <p>Every partner gets <strong>every course</strong>, not just one, for their own email.</p>
+    </div>
 
     <div class="tiers" data-live="stagger">
       <div class="card tier">
-        <span class="dur">3 Months &middot; Self-Study</span>
-        <span class="price">₦200,000</span>
-        <p class="for"><strong>The Accelerator.</strong> A complete track with a longer window — ideal for upskilling in a specific tool or mastering a niche skill at a steady pace.</p>
+        <span class="dur">Partner &middot; 3 months</span>
+        <span class="price">&#8358;5,000 <span class="usd">&asymp; $6</span></span>
+        <p class="for"><strong>Keep going.</strong> Every course open to you for three months, and your support keeps another learner's first week free.</p>
         <ul class="tier-points">
-          <li>Full track &mdash; Career Path Document + every course</li>
-          <li>90 days of self-paced access</li>
+          <li>Every course, not just one</li>
+          <li>3 months of access</li>
           <li>Verified certificate on capstone completion</li>
+          <li>Thank-you email with your access code</li>
         </ul>
-        <a class="link-quiet pick" href="register.html?plan=3mo">Choose this plan</a>
+        <a class="link-quiet pick partner-pay" data-tier="quarter" href="https://paystack.shop/pay/tms-monthly">Partner for &#8358;5,000 &rarr;</a>
       </div>
       <div class="card tier hl">
-        <span class="dur">6 Months &middot; Self-Study</span>
-        <span class="price">₦400,000</span>
-        <p class="for"><strong>The Career Switcher.</strong> A complete track with room to breathe — time to build your portfolio and finish your capstone without rushing.</p>
+        <span class="dur">Year Partner &middot; Best value</span>
+        <span class="price">&#8358;15,000 <span class="usd">&asymp; $12</span></span>
+        <p class="for"><strong>A full year.</strong> Every course for twelve months, about &#8358;1,250 a month, and a year of support for free learners.</p>
         <ul class="tier-points">
-          <li>Full track &mdash; Career Path Document + every course</li>
-          <li>180 days of self-paced access</li>
+          <li>Every course, not just one</li>
+          <li>12 months of access</li>
           <li>Verified certificate on capstone completion</li>
+          <li>Thank-you email with your access code</li>
         </ul>
-        <a class="btn pick" href="register.html?plan=6mo" style="justify-content:center">Choose this plan <span class="arr">→</span></a>
+        <a class="btn pick partner-pay" data-tier="year" href="https://paystack.shop/pay/TMS-Quarterly" style="justify-content:center">Partner for &#8358;15,000 <span class="arr">&rarr;</span></a>
       </div>
       <div class="card tier">
-        <span class="dur">1 Year &middot; Self-Study</span>
-        <span class="price">₦500,000</span>
-        <p class="for"><strong>The Mastery Path.</strong> A complete track with a full year of access — best for beginners starting from zero or professionals going deep on their own schedule.</p>
+        <span class="dur">Lifetime Partner</span>
+        <span class="price">&#8358;50,000 <span class="usd">&asymp; $40</span></span>
+        <p class="for"><strong>Once, for good.</strong> Every course for life. Give more if you'd like; every naira above goes to free learners.</p>
         <ul class="tier-points">
-          <li>Full track &mdash; Career Path Document + every course</li>
-          <li>365 days of self-paced access</li>
+          <li>Every course, for life</li>
+          <li>Pay once, from &#8358;50,000</li>
           <li>Verified certificate on capstone completion</li>
+          <li>Thank-you email with your access code</li>
         </ul>
-        <a class="link-quiet pick" href="register.html?plan=1yr">Choose this plan</a>
+        <a class="link-quiet pick partner-pay" data-tier="lifetime" href="https://paystack.shop/pay/TMSpartners_1User">Become a lifetime partner &rarr;</a>
       </div>
     </div>
+    <p class="partner-note">On Paystack, use the <strong>same email</strong> you register with here. Your access code only works with that email.</p>
+
     <div class="card pay-details" id="payDetails" data-live="off">
-      <div class="kicker">How to pay &amp; get your access code</div>
-      <p class="pay-intro">After registering, make payment to the account below, then send your proof of payment to our WhatsApp line. You'll receive your <strong>unique access code</strong> to unlock your training portal.</p>
+      <div class="kicker">How partnering works</div>
+      <ol class="how-steps">
+        <li><strong>Pay securely on Paystack</strong> by card, bank transfer or USSD.</li>
+        <li><strong>You're brought back here</strong> and we confirm your payment with Paystack.</li>
+        <li><strong>We email your thank-you and access code.</strong> Enter it once and every course opens.</li>
+      </ol>
+      <span class="pay-k" style="display:block;margin-bottom:.5rem">Your partnership pays for</span>
       <div class="pay-grid">
-        <div><span class="pay-k">Account name</span><span class="pay-v">Ona Services Limited</span></div>
-        <div><span class="pay-k">Account number</span><span class="pay-v">0710642377</span></div>
-        <div><span class="pay-k">Bank</span><span class="pay-v">Guaranty Trust Bank (GTBank)</span></div>
+        <div><span class="pay-v">Hosting</span></div>
+        <div><span class="pay-v">New course uploads</span></div>
+        <div><span class="pay-v">Logistics &amp; support</span></div>
       </div>
-      <a class="btn" href="https://wa.me/message/OF4HWNSJM6ZTK1" target="_blank" rel="noopener" style="margin-top:1rem">Send proof of payment on WhatsApp <span class="arr">→</span></a>
+      <p class="pay-intro" style="margin-top:1rem">Questions before you partner? <a class="link-quiet" href="https://wa.me/message/OF4HWNSJM6ZTK1" target="_blank" rel="noopener">Chat with us on WhatsApp</a>.</p>
     </div>
   </div>
 </section>
@@ -476,7 +496,7 @@ document.documentElement.setAttribute("data-theme",r);})();</script>
           <span class="pr-k">Prefer to study independently?</span>
           <span class="pr-t">Career Development — Self-Study</span>
           <span class="pr-d">Not an ERJ Foundation participant? Choose a Mentorine track and study at your own pace, separately from ERJ.</span>
-          <a class="link-quiet" href="#pricing">See Self-Study options →</a>
+          <a class="link-quiet" href="#pricing">Start free, or partner with us →</a>
         </div>
       </div>
     </div>
@@ -496,16 +516,16 @@ document.documentElement.setAttribute("data-theme",r);})();</script>
         <p>Yes. Within the first 14 days of registration, you may switch to a different track at no extra cost, provided there is space in the new cohort.</p>
       </details>
       <details>
-        <summary>Is there a payment plan?</summary>
-        <p>Yes. For the 6-month and 1-year packs, we offer a two-installment plan. Please contact our admissions team for details.</p>
+        <summary>Is it really free?</summary>
+        <p>Yes. Anyone can start any one course free for 7 days, with no card and no payment. There is one free start per email. After that, partners keep learning, and their support is what keeps the free start free for everyone.</p>
+      </details>
+      <details>
+        <summary>What do partners get?</summary>
+        <p>Every partner gets every course, not just one, for their own email: 3 months for &#8358;5,000 (about $6), a full year for &#8358;15,000 (about $12), or for life from &#8358;50,000 (about $40). After paying on Paystack you're brought back to our site, we confirm the payment, and we email your thank-you note with your access code.</p>
       </details>
       <details>
         <summary>Do I get a certificate?</summary>
-        <p>Yes. Every pack — including the ₦50,000 Starter — includes a verified certificate of completion, issued once you complete your track's capstone project.</p>
-      </details>
-      <details>
-        <summary>What's the difference between the packs?</summary>
-        <p>All packs are self-study and give you the same complete track — the Career Path Document plus every course in it, and a verified certificate on capstone completion. The only difference is the access window and the fee: Starter 30 days (₦50,000), 3 Months 90 days (₦200,000), 6 Months 180 days (₦400,000), 1 Year 365 days (₦500,000). Pick the window that fits your pace.</p>
+        <p>Yes. A verified certificate of completion is issued when you complete your track's capstone project.</p>
       </details>
       <details>
         <summary>I enrolled in ERJ Foundation Training — what do I get here?</summary>

@@ -104,33 +104,45 @@ document.documentElement.setAttribute("data-theme",r);})();</script>
               <select id="rCourse" required></select>
             </div>
             <div class="field">
-              <label for="rTier">Duration plan</label>
+              <label for="rTier">How would you like to start?</label>
               <select id="rTier" required>
-                <option value="Starter — ₦50,000 — 30 days">Starter — ₦50,000 — 1 track, 30 days (offer)</option>
-                <option value="3 Months — ₦200,000 — 90 days">3 Months — ₦200,000 — Self-Study, 90 days</option>
-                <option value="6 Months — ₦400,000 — 180 days">6 Months — ₦400,000 — Self-Study, 180 days</option>
-                <option value="1 Year — ₦500,000 — 365 days">1 Year — ₦500,000 — Self-Study, 365 days</option>
-                <option value="ERJ Foundation — Included (90 days)">ERJ Foundation — Included — 90 days (no extra cost)</option>
+                <option value="free" data-label="Free Starter — 7 days">Free Starter — any one course, 7 days, free</option>
+                <option value="quarter" data-label="Partner — 3 months — ₦5,000">Partner — every course, 3 months — ₦5,000</option>
+                <option value="year" data-label="Year Partner — 1 year — ₦15,000">Year Partner — every course, 1 year — ₦15,000</option>
+                <option value="lifetime" data-label="Lifetime Partner — ₦50,000+">Lifetime Partner — every course, for life — ₦50,000+</option>
+                <option value="erj" data-label="ERJ Foundation — Included (90 days)">ERJ Foundation — Included — 90 days (no extra cost)</option>
               </select>
               <p id="erjNote" style="display:none;font-size:.78rem;color:var(--accent);margin-top:.5rem;line-height:1.5">Included free with ERJ Remote Job Foundation Training (Stages 1–4). ERJ assigns your track after assessment, then issues your 90-day activation code — no payment here.</p>
             </div>
-            <button class="btn" type="submit" style="width:100%;justify-content:center">Register &amp; unlock my track <span class="arr">→</span></button>
-            <p id="payHelp" style="font-size:.78rem;color:var(--ink-faint);margin-top:.9rem">After registering, you'll get our bank details to pay and send proof on WhatsApp for your access code.</p>
+            <button class="btn" type="submit" style="width:100%;justify-content:center"><span id="regBtnText">Start my free 7 days</span> <span class="arr">→</span></button>
+            <p id="payHelp" style="font-size:.78rem;color:var(--ink-faint);margin-top:.9rem"></p>
           </form>
           <div class="reg-success" id="regSuccess">
-            <div class="kicker" style="justify-content:center">Registered</div>
+            <div class="kicker" style="justify-content:center" id="okKicker">Registered</div>
             <h3>Welcome aboard<span id="regName"></span>.</h3>
-            <p>Your track is now unlocked in your student dashboard. To get your <strong>access code</strong> and open the training portal:</p>
-            <div class="pay-grid" style="margin:1rem 0;text-align:left">
-              <div><span class="pay-k">Account name</span><span class="pay-v">Ona Services Limited</span></div>
-              <div><span class="pay-k">Account number</span><span class="pay-v">0710642377</span></div>
-              <div><span class="pay-k">Bank</span><span class="pay-v">GTBank</span></div>
+            <div id="okFree" hidden>
+              <p>Your <strong>free 7 days</strong> have started. Your course is open now.</p>
+              <a class="btn" id="okStart" href="dashboard.html">Start learning <span class="arr">→</span></a>
             </div>
-            <p style="font-size:.85rem">Pay to the account above, then send proof of payment to our WhatsApp line. Quote your reference below and we will activate it.</p>
-            <p id="regRef" style="font-family:'Cinzel',serif;letter-spacing:3px;font-size:1rem;color:var(--accent);margin:.4rem 0 .9rem"></p>
-            <p id="regWarn" style="display:none;font-size:.82rem;border:1px solid var(--line);border-left:2px solid var(--accent);border-radius:var(--r-sm);padding:.7rem .9rem;margin-bottom:.9rem;color:var(--ink-soft);text-align:left"></p>
-            <a class="btn" href="https://wa.me/message/OF4HWNSJM6ZTK1" target="_blank" rel="noopener">Send proof of payment on WhatsApp <span class="arr">→</span></a>
-            <a class="btn" href="dashboard.html">Go to my dashboard <span class="arr">→</span></a>
+            <div id="okPartner" hidden>
+              <p>One step left: complete your partnership on Paystack. Please use <strong id="okEmail"></strong> there, because your access code will only work with that email.</p>
+              <a class="btn" id="okPay" href="#">Continue to Paystack <span class="arr">→</span></a>
+              <p style="font-size:.82rem;color:var(--ink-faint);margin-top:.8rem">After paying you'll come back here, and we'll email your thank-you note and access code.</p>
+            </div>
+            <div id="okErj" hidden>
+              <p>Your account is ready. Enter the activation code ERJ issued you to open your track.</p>
+              <a class="btn" href="access.html?via=erj">Activate my access <span class="arr">→</span></a>
+            </div>
+            <div id="okUsed" hidden>
+              <p>This email has already used its <strong>free 7 days</strong>. Thank you for learning with us! Partner with us to open every course again:</p>
+              <div style="display:flex;flex-direction:column;gap:.6rem;margin-top:1rem">
+                <a class="btn" href="https://paystack.shop/pay/tms-monthly">Partner — 3 months — ₦5,000 <span class="arr">→</span></a>
+                <a class="btn" href="https://paystack.shop/pay/TMS-Quarterly">Year Partner — ₦15,000 <span class="arr">→</span></a>
+                <a class="btn" href="https://paystack.shop/pay/TMSpartners_1User">Lifetime Partner — ₦50,000+ <span class="arr">→</span></a>
+              </div>
+            </div>
+            <p id="regWarn" style="display:none;font-size:.82rem;border:1px solid var(--line);border-left:2px solid var(--accent);border-radius:var(--r-sm);padding:.7rem .9rem;margin-top:.9rem;color:var(--ink-soft);text-align:left"></p>
+            <a class="link-quiet" href="dashboard.html" style="display:inline-block;margin-top:1rem">Go to my dashboard</a>
           </div>
         </div>
       </div>
@@ -154,25 +166,26 @@ sel.innerHTML = MS.CATALOGUE.map(function(c){
   '</optgroup>';
 }).join('');
 
-/* prefill from query params: ?course=slug and ?plan=3mo|6mo|1yr|standalone */
+/* prefill from query params: ?course=slug and ?plan=free|quarter|year|lifetime|partner|erj */
+var tier = document.getElementById('rTier');
 (function(){
   var q = new URLSearchParams(location.search);
   var course = q.get('course');
   if(course && MS.findTrack(course)){ sel.value = course; }
   var plan = q.get('plan');
-  var tier = document.getElementById('rTier');
-  var map = {'standalone':0,'3mo':1,'6mo':2,'1yr':3,'erj':4};
-  if(plan && plan in map){ tier.selectedIndex = map[plan]; }
-  // Show/hide ERJ note + adjust pay helper when the ERJ route is chosen
+  if (plan === 'partner') plan = 'year';
+  if (plan && tier.querySelector('option[value="'+plan+'"]')) tier.value = plan;
   var erjNote = document.getElementById('erjNote');
   var payHelp = document.getElementById('payHelp');
-  function syncErj(){
-    var isErj = tier.value.indexOf('ERJ Foundation') === 0;
-    if(erjNote) erjNote.style.display = isErj ? 'block' : 'none';
-    if(payHelp) payHelp.style.display = isErj ? 'none' : 'block';
+  var btnText = document.getElementById('regBtnText');
+  function sync(){
+    var v = tier.value;
+    if(erjNote) erjNote.style.display = v === 'erj' ? 'block' : 'none';
+    btnText.textContent = v === 'free' ? 'Start my free 7 days' : v === 'erj' ? 'Create my account' : 'Register & continue to Paystack';
+    payHelp.textContent = v === 'free' ? 'No card, no payment. One free start per email.' :
+      v === 'erj' ? '' : 'Partners get every course. Next you\'ll pay on Paystack, then we email your access code.';
   }
-  tier.addEventListener('change', syncErj);
-  syncErj();
+  tier.addEventListener('change', sync); sync();
 })();
 
 /* submit */
@@ -182,28 +195,35 @@ document.getElementById('regForm').addEventListener('submit', function(e){
   var email = document.getElementById('rEmail').value.trim();
   var pass = document.getElementById('rPass').value;
   if(!name || !email || pass.length < 4){ alert('Please complete all fields (password: 4+ characters).'); return; }
+  var plan = tier.value, label = tier.options[tier.selectedIndex].getAttribute('data-label');
   var btn = e.target.querySelector('button[type=submit]');
-  if(btn){ btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = 'Registering…'; }
-  function showSuccess(student, warning){
+  if(btn){ btn.disabled = true; btn.dataset.label = btn.innerHTML; btn.textContent = 'One moment…'; }
+  function show(which){
     document.getElementById('regForm').style.display='none';
     document.getElementById('regName').textContent = ', ' + name.split(' ')[0];
-    document.getElementById('regRef').textContent = (student && student.accessCode) ? student.accessCode : '';
-    if (warning) {
-      var w = document.getElementById('regWarn');
-      w.textContent = warning;
-      w.style.display = 'block';
-    }
+    ['okFree','okPartner','okErj','okUsed'].forEach(function(id){ document.getElementById(id).hidden = id !== which; });
+    if (which === 'okUsed') document.getElementById('okKicker').textContent = 'Free start already used';
     document.getElementById('regSuccess').style.display='block';
     var cta = document.getElementById('loginCta'); cta.textContent = 'My Dashboard'; cta.href = 'dashboard.html';
   }
-
-  MS.register({ name:name, email:email, pass:pass, course:sel.value, tier:document.getElementById('rTier').value })
-    .then(function(student){ showSuccess(student, ''); })
+  MS.register({ name:name, email:email, pass:pass, course:sel.value, tier:label, plan:plan })
+    .then(function(student){
+      if (plan === 'free') {
+        var t = MS.findTrack(student.course);
+        document.getElementById('okStart').href = (t && t.training) ? 'access.html?course=' + student.course : 'dashboard.html';
+        show('okFree');
+      } else if (plan === 'erj') {
+        show('okErj');
+      } else {
+        document.getElementById('okEmail').textContent = email;
+        document.getElementById('okPay').href = MS.PARTNER[plan].url;
+        show('okPartner');
+      }
+    })
     .catch(function(err){
-      // Saved on this device and queued for retry — but admissions has not been
-      // notified yet, so tell the student rather than pretending all is well.
-      showSuccess(err.student, 'We saved your registration on this device but could not reach our office just now. ' +
-        'Please send your name and course on WhatsApp so we can register you manually.');
+      if (err && err.code === 'trial_used') { show('okUsed'); return; }
+      if(btn){ btn.disabled = false; btn.innerHTML = btn.dataset.label; }
+      alert('Something went wrong. Please try again, or chat with admissions on WhatsApp.');
     });
 });
 

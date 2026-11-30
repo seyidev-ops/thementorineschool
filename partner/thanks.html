@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="day">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thank You, Partner — The Mentorine School</title>
+<meta name="robots" content="noindex">
+<script>/* theme bootstrap: system default, no flash */
+(function(){var m=localStorage.getItem("ms_theme")||"system";
+var r=m==="system"?(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"night":"day"):m;
+document.documentElement.setAttribute("data-theme",r);})();</script>
+<link rel="manifest" href="../manifest.json">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Access Your Training — The Mentorine School by Ona Services">
+<meta property="og:description" content="Enter your access code to unlock your training portal at The Mentorine School.">
+<meta property="og:image" content="../assets/og/page-home.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="../assets/og/page-home.png">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0D8C4F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.gate-shell{min-height:calc(100vh - 70px);display:flex;align-items:center;justify-content:center;padding:clamp(2rem,6vw,4rem) 1.2rem}
+.gate-card{width:100%;max-width:440px;padding:clamp(1.8rem,5vw,2.6rem)}
+.gate-card h1{font-size:clamp(1.7rem,5vw,2.2rem);margin-bottom:.5rem}
+.gate-card .sub{color:var(--ink-soft);font-size:.92rem;margin-bottom:1.6rem}
+.code-input{font-family:'Cinzel',serif;letter-spacing:3px;text-transform:uppercase;text-align:center;font-size:1.05rem !important}
+.err{display:none;font-size:.85rem;border:1px solid var(--line);border-left:2px solid var(--accent);border-radius:var(--r);padding:.7rem 1rem;margin-bottom:1.1rem;color:var(--ink-soft)}
+.code-box{font-family:Consolas,Menlo,monospace;font-size:1.25rem;letter-spacing:3px;font-weight:700;color:var(--accent);
+  border:2px solid var(--accent);border-radius:var(--r);padding:.9rem;text-align:center;margin:.6rem 0 .4rem;word-break:break-all}
+.state{display:none}.state.on{display:block}
+.field{margin-bottom:1rem}.field label{display:block;font-size:.82rem;color:var(--ink-soft);margin-bottom:.35rem}
+.field input,.field select{width:100%;padding:.75rem .85rem;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);color:var(--ink);font-family:inherit;font-size:.92rem}
+</style>
+</head>
+<body>
+
+<nav class="nav" data-live="off">
+  <div class="nav-inner">
+    <a class="brand" href="../index.html">
+      <img class="mark" src="../assets/logo.svg" alt="The Mentorine School mark">
+      <span class="wm">
+        <span class="wm-the">THE</span>
+        <span class="wm-name">MENTORINE</span>
+        <span class="wm-school">SCHOOL</span>
+        <span class="wm-sub">BY ONA SERVICES</span>
+      </span>
+    </a>
+    <div style="display:flex;align-items:center;gap:.6rem">
+      <button class="theme-btn" aria-label="Toggle theme">◐</button>
+      <a class="nav-cta" href="../dashboard.html">My Dashboard</a>
+    </div>
+  </div>
+</nav>
+
+<div class="gate-shell">
+  <div class="card gate-card" style="max-width:500px">
+    <div class="state on" id="stLoading">
+      <div class="kicker">Partnership</div>
+      <h1>Confirming your <em class="ac">payment</em>…</h1>
+      <p class="sub">We're checking with Paystack. This takes a few seconds.</p>
+    </div>
+
+    <div class="state" id="stOk">
+      <div class="kicker" id="okTier">Partner</div>
+      <h1>Thank you, <em class="ac" id="okName">partner</em>.</h1>
+      <p class="sub">Your partnership is confirmed. It pays for hosting, new course uploads and logistics, so more people can learn for free. Every course is now open to you.</p>
+      <div class="pay-k" style="font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)">Your access code</div>
+      <div class="code-box" id="okCode"></div>
+      <p style="font-size:.8rem;color:var(--ink-faint);margin-bottom:1.2rem" id="okMail"></p>
+
+      <div id="okActivate" hidden>
+        <button class="btn" id="activateBtn" style="width:100%;justify-content:center">Open every course <span class="arr">→</span></button>
+      </div>
+      <form id="okForm" novalidate hidden>
+        <p style="font-size:.9rem;color:var(--ink-soft);margin-bottom:1rem">Set a password to finish your account. You'll use it to log in.</p>
+        <div class="field"><label for="pName">Full name</label><input id="pName" required></div>
+        <div class="field"><label for="pEmail">Email (from Paystack)</label><input id="pEmail" type="email" readonly></div>
+        <div class="field"><label for="pPass">Create password</label><input id="pPass" type="password" minlength="4" required placeholder="••••••••"></div>
+        <div class="field"><label for="pCourse">Course to start with (you can switch any time)</label><select id="pCourse"></select></div>
+        <button class="btn" type="submit" style="width:100%;justify-content:center">Open every course <span class="arr">→</span></button>
+      </form>
+      <div class="err" id="okErr"></div>
+    </div>
+
+    <div class="state" id="stGift">
+      <div class="kicker">Thank you</div>
+      <h1>Thank you for your <em class="ac">support</em>.</h1>
+      <p class="sub" id="giftText"></p>
+      <a class="btn" href="../index.html#pricing">See partner options <span class="arr">→</span></a>
+    </div>
+
+    <div class="state" id="stFail">
+      <div class="kicker">Not confirmed yet</div>
+      <h1>We couldn't confirm <em class="ac">this payment</em>.</h1>
+      <p class="sub" id="failText">Paystack hasn't marked this payment as successful. If money left your account, don't worry: we check all payments every hour, and your thank-you email with your access code will follow. You can also chat with us on WhatsApp.</p>
+      <button class="btn" id="retryBtn">Check again <span class="arr">→</span></button>
+      <a class="link-quiet" href="https://wa.me/message/OF4HWNSJM6ZTK1" target="_blank" rel="noopener" style="display:inline-block;margin-left:1rem">WhatsApp us</a>
+    </div>
+  </div>
+</div>
+
+<footer class="footer" data-live="off" style="margin-top:0;padding:1.6rem 0 2rem;text-align:center"><div class="wrap" style="justify-content:center"><span>© 2026 Mentorine School by Ona Services Ltd. All rights reserved.</span></div></footer>
+<script src="../assets/app.js"></script>
+<script>
+MS.initTheme();
+var q = new URLSearchParams(location.search);
+var ref = q.get('reference') || q.get('trxref') || '';
+var result = null;
+function show(id){ document.querySelectorAll('.state').forEach(function(el){ el.classList.toggle('on', el.id === id); }); }
+function fail(msg){ if (msg) document.getElementById('failText').textContent = msg; show('stFail'); }
+
+function finish(){
+  MS.verifyCode(result.code).then(function(ok){
+    if (ok) { location.href = '../dashboard.html'; return; }
+    var e = document.getElementById('okErr');
+    e.textContent = MS.lastVerifyReason() === 'wrongemail'
+      ? 'This code belongs to ' + result.email + '. Log out and log in with that email, then enter the code on the access page.'
+      : "We couldn't apply the code here. Enter it on the access page, or chat with us on WhatsApp.";
+    e.style.display = 'block';
+  });
+}
+
+function confirm(){
+  if (!ref) { fail('No payment reference was found in the link. If you paid, check your email for your access code, or chat with us on WhatsApp.'); return; }
+  show('stLoading');
+  MS.confirmPayment(ref).then(function(r){
+    if (!r || !r.ok) { fail(r && r.error === 'not_paid' ? null : 'Something went wrong while confirming. Please try again in a minute.'); return; }
+    result = r;
+    if (!r.code) {
+      document.getElementById('giftText').textContent = 'Your gift of ₦' + Number(r.amount).toLocaleString() + ' is confirmed and goes straight to hosting, course uploads and logistics. Partnerships start at ₦5,000 and open every course for you too.';
+      show('stGift'); return;
+    }
+    document.getElementById('okTier').textContent = r.tier;
+    document.getElementById('okName').textContent = String(r.name || 'partner').split(' ')[0];
+    document.getElementById('okCode').textContent = r.code;
+    document.getElementById('okMail').textContent = r.emailed ? 'We have also emailed this code to ' + r.email + '. It only works with that email.'
+                                                              : 'This code only works with ' + r.email + '. Please save it.';
+    var s = MS.session();
+    if (s && s.email === String(r.email).toLowerCase()) {
+      document.getElementById('okActivate').hidden = false;
+    } else {
+      var sel = document.getElementById('pCourse');
+      sel.innerHTML = MS.CATALOGUE.map(function(c){ return '<optgroup label="'+c.label+'">' + c.tracks.map(function(t){ return '<option value="'+t.slug+'">'+t.name+'</option>'; }).join('') + '</optgroup>'; }).join('');
+      document.getElementById('pName').value = r.name || '';
+      document.getElementById('pEmail').value = r.email || '';
+      document.getElementById('okForm').hidden = false;
+    }
+    show('stOk');
+  }, function(){ fail('We could not reach our server. Check your connection and press "Check again".'); });
+}
+document.getElementById('retryBtn').addEventListener('click', confirm);
+document.getElementById('activateBtn').addEventListener('click', finish);
+document.getElementById('okForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var name = document.getElementById('pName').value.trim(), pass = document.getElementById('pPass').value;
+  if (!name || pass.length < 4) { alert('Please enter your name and a password of at least 4 characters.'); return; }
+  MS.register({ name: name, email: result.email, pass: pass, course: document.getElementById('pCourse').value, tier: result.tier, plan: 'partner', source: 'partner-thanks' })
+    .then(finish);
+});
+confirm();
+</script>
+<script src="../assets/liveliness.js" defer></script>
+</body>
+</html>

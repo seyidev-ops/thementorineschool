@@ -15,8 +15,12 @@
 
   /* ---- 1. Gate ---- */
   if (!student) { location.replace(HOME + "login.html"); return; }
+  // Partners (allCourses) can open any course: switch their current course to this one.
+  if (student.course !== COURSE && student.allCourses && MS.codeStatus().state === "active") {
+    MS.switchCourse(COURSE); student = MS.session();
+  }
   if (student.course !== COURSE) { location.replace(HOME + "syllabus.html?course=" + COURSE); return; }
-  if (!student.codeVerified) { location.replace(HOME + "access.html?course=" + COURSE); return; }
+  if (!student.codeVerified || MS.codeStatus().state !== "active") { location.replace(HOME + "access.html?course=" + COURSE); return; }
 
   /* ---- 2. Which page is this? ---- */
   var m = location.pathname.match(/part(\d+)\.html/);

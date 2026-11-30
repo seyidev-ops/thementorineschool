@@ -2504,12 +2504,19 @@ window.MS = (function () {
   }
 
   /* parseCode(): pull the parts out and confirm the checksum. Offline. */
-  function parseCode(input) {
+  function parseCode(input, email) {
     var code = String(input || "").trim().toUpperCase().replace(/\s+/g, "");
     var m = code.match(/^MS-([A-Z0-9]{1,6})-(\d{2,3})-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
     if (!m) return { ok: false, reason: "format" };
     var tag = m[1], days = parseInt(m[2], 10), rand = m[3], sig = m[4];
     var base = "MS-" + tag + "-" + days + "-" + rand;
+    // Partner codes (tag ALL) are minted by the backend and signed with the
+    // partner's email, so they only work for that email.
+    if (tag === "ALL") {
+      if (signChars(base + "|" + String(email || "").toLowerCase().trim() + "|" + CODE_SALT, 4) !== sig)
+        return { ok: false, reason: signChars(base + "|" + CODE_SALT, 4) === sig ? "badsig" : "wrongemail" };
+      return { ok: true, code: code, tag: tag, days: days, rand: rand };
+    }
     if (signChars(base + "|" + CODE_SALT, 4) !== sig) return { ok: false, reason: "badsig" };
     return { ok: true, code: code, tag: tag, days: days, rand: rand };
   }
@@ -2576,6 +2583,39 @@ window.MS = (function () {
   }
   try { if (typeof window !== "undefined") setTimeout(flushSignups, 1500); } catch (e) {}
 
+  /* ------------------------------------------------------------------
+     FREE STARTER + PARTNERS
+     Free: 7 days, any one course, once per email (the backend keeps the list).
+     Partners: pay on Paystack, get redirected to partner/thanks.html, the
+     backend confirms the payment with Paystack and emails an access code
+     (MS-ALL-…) that opens EVERY course, for that email only.
+     ------------------------------------------------------------------ */
+  var TRIAL_DAYS = 7;
+  var PARTNER = {
+    quarter:  { id: "quarter",  name: "Partner",          naira: 5000,  usd: 6,  period: "3 months",  days: 90,
+                url: "https://paystack.shop/pay/tms-monthly" },
+    year:     { id: "year",     name: "Year Partner",     naira: 15000, usd: 12, period: "1 year",    days: 365,
+                url: "https://paystack.shop/pay/TMS-Quarterly" },
+    lifetime: { id: "lifetime", name: "Lifetime Partner", naira: 50000, usd: 40, period: "lifetime",  days: 999,
+                url: "https://paystack.shop/pay/TMSpartners_1User" }
+  };
+  function api(action, payload, timeoutMs) {
+    if (!SIGNUP_URL || typeof fetch !== "function") return Promise.reject(new Error("offline"));
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs || 15000) : null;
+    return fetch(SIGNUP_URL, {
+      method: "POST", redirect: "follow", signal: ctrl ? ctrl.signal : undefined,
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(Object.assign({ secret: SIGNUP_SECRET, action: action }, payload || {}))
+    }).then(function (r) { if (timer) clearTimeout(timer); return r.json(); },
+            function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+  function confirmPayment(reference) { return api("confirm", { reference: reference }, 30000); }
+  function switchCourse(slug) {
+    var s = getStudent(); if (!s || !s.allCourses || !findTrack(slug)) return false;
+    s.course = slug; saveStudent(s); return true;
+  }
+
   /* ---------- Registration / auth / lock state ---------- */
   function getStudent() {
     try { return JSON.parse(localStorage.getItem("ms_student")) || null; }
@@ -2583,11 +2623,34 @@ window.MS = (function () {
   }
   function saveStudent(s) { localStorage.setItem("ms_student", JSON.stringify(s)); }
 
-  /* register(): records the student locally so the dashboard + login work.
-     No network. The access code is issued separately by you (admin page). */
+  /* register(): records the student locally (dashboard + login) and in the
+     backend Sheet. plan "free" starts the 7-day Free Starter at once, but only
+     once per email: the backend answers trialUsed for a repeat. */
   function register(data) {
     var email = data.email.toLowerCase().trim();
     var prev = getStudent();
+    var isFree = data.plan === "free";
+    var send = api("register", { name: data.name, email: email, course: data.course, plan: data.tier, source: data.source || "register" }, 12000);
+    if (isFree) {
+      if (prev && prev.email === email && prev.trialStarted) {
+        var e0 = new Error("trial_used"); e0.code = "trial_used"; return Promise.reject(e0);
+      }
+      return send.then(function (res) { return res && res.trialUsed; }, function () { return false; })  // offline: let them in
+        .then(function (used) {
+          if (used) { var e1 = new Error("trial_used"); e1.code = "trial_used"; throw e1; }
+          var now = new Date();
+          var t = {
+            name: data.name, email: email, pass: data.pass, course: data.course, tier: data.tier,
+            accessCode: "FREE-STARTER", codeVerified: true, trialStarted: true,
+            activatedAt: now.toISOString(), expiresAt: new Date(now.getTime() + TRIAL_DAYS * 86400000).toISOString(),
+            codeDays: TRIAL_DAYS, registeredAt: now.toISOString(),
+            progress: (prev && prev.email === email && prev.progress) || {}
+          };
+          saveStudent(t); sessionStorage.setItem("ms_session", email);
+          return t;
+        });
+    }
+    send.catch(function () {});
     // If THIS browser already holds an ACTIVE code for the SAME person (same
     // email), keep their activated course and code — a free/paid code is tied to
     // one person + one course and must not be wiped or switched by re-registering.
@@ -2670,9 +2733,25 @@ window.MS = (function () {
       return Promise.resolve(true);
     }
 
-    var p = parseCode(code);
+    var p = parseCode(code, s.email);
     if (!p.ok) { lastVerifyReason = p.reason; return Promise.resolve(false); }
     if (revokedList().indexOf(code) !== -1) { lastVerifyReason = "revoked"; return Promise.resolve(false); }
+
+    // Partner code: every course, adds its time on top of any time still left.
+    if (p.tag === "ALL") {
+      s.usedCodes = s.usedCodes || [];
+      if (s.usedCodes.indexOf(code) !== -1) { lastVerifyReason = "used"; return Promise.resolve(false); }
+      var nowMs = Date.now();
+      var left = (s.codeVerified && s.expiresAt && new Date(s.expiresAt).getTime() > nowMs) ? new Date(s.expiresAt).getTime() : nowMs;
+      var addMs = (p.days >= 999 ? 36500 : p.days) * 86400000;
+      s.usedCodes.push(code);
+      s.accessCode = code; s.codeVerified = true; s.allCourses = true;
+      s.activatedAt = new Date(nowMs).toISOString(); s.expiresAt = new Date(left + addMs).toISOString();
+      s.codeDays = p.days; s.tier = p.days >= 999 ? "Lifetime Partner" : (p.days >= 365 ? "Year Partner" : "Partner");
+      saveStudent(s);
+      lastVerifyReason = "ok";
+      return Promise.resolve(true);
+    }
 
     // Track match: code tag must be ANY, or match this student's course tag.
     var want = trackTag(s.course);
@@ -2690,7 +2769,8 @@ window.MS = (function () {
 
   function isUnlocked(slug) {
     var s = getStudent();
-    if (!s || s.course !== slug || !s.codeVerified) return false;
+    if (!s || !s.codeVerified) return false;
+    if (s.course !== slug && !s.allCourses) return false;
     return codeStatus().state === "active";
   }
   function setProgress(slug, idx, done) {
@@ -2870,6 +2950,8 @@ window.MS = (function () {
     // code system (offline)
     mintCode: mintCode, parseCode: parseCode, matchPromo: matchPromo, reportSignup: reportSignup, trackTag: trackTag, codeStatus: codeStatus,
     revoke: revoke, unrevoke: unrevoke, revokedList: revokedList, adminAuth: adminAuth,
-    lastVerifyReason: function () { return lastVerifyReason; }
+    lastVerifyReason: function () { return lastVerifyReason; },
+    // free starter + partners
+    PARTNER: PARTNER, TRIAL_DAYS: TRIAL_DAYS, confirmPayment: confirmPayment, switchCourse: switchCourse
   };
 })();

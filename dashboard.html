@@ -138,10 +138,16 @@ else {
 
   document.getElementById('hello').innerHTML =
     'Welcome back, <em class="ac">' + student.name.split(' ')[0] + '</em>.';
+  var st = MS.codeStatus(), partner = student.allCourses && st.state === 'active';
+  var statusLine = partner ? (student.tier || 'Partner') + ' — every course is open to you' + (student.codeDays >= 999 ? ', for life.' : ' (' + st.daysLeft + ' days left).') :
+    student.trialStarted && st.state === 'active' ? 'Free Starter — ' + st.daysLeft + ' day' + (st.daysLeft === 1 ? '' : 's') + ' left.' :
+    student.trialStarted && st.state === 'expired' ? 'Your free 7 days are over. Thank you for learning with us!' :
+    student.tier + '.';
   document.getElementById('courseLine').textContent =
-    'Your registered course: ' + (track ? track.name : student.course) + ' — ' + student.tier + '.';
+    'Current course: ' + (track ? track.name : student.course) + ' · ' + statusLine;
   document.getElementById('dashMeta').innerHTML =
-    '<span class="badge open">● Course unlocked</span>' +
+    (st.state === 'active' ? '<span class="badge open">● Course unlocked</span>' : '<span class="badge locked">🔒 Locked</span>') +
+    (partner ? '' : '<a class="badge open" style="text-decoration:none" href="index.html#pricing">★ Partner with us — every course</a>') +
     (track ? '<span class="badge">'+track.courses+'</span><span class="badge">'+track.duration+'</span>' : '') +
     '<a class="badge" style="text-decoration:none" href="syllabus.html?course='+student.course+'">View full syllabus</a>' +
     (track && track.training
@@ -181,10 +187,12 @@ else {
   document.getElementById('otherGrid').innerHTML = MS.allTracks()
     .filter(function(t){ return t.slug !== student.course; })
     .map(function(t){
+      var open = partner && t.training;
       return '<article class="card other">'+
         '<h3>'+t.name+'</h3>'+
         '<span class="meta">'+t.courses+' · '+t.duration+'</span>'+
-        '<div class="row"><span class="badge locked">🔒 Locked</span>'+
+        '<div class="row">'+(open ? '<a class="badge open" style="text-decoration:none" href="access.html?course='+t.slug+'">▸ Open course</a>'
+                                  : '<span class="badge locked">🔒 '+(partner ? 'Coming soon' : 'Partners only')+'</span>')+
         '<a class="link-quiet" href="syllabus.html?course='+t.slug+'">View syllabus</a></div>'+
       '</article>';
     }).join('');
