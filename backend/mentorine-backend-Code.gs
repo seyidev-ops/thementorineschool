@@ -39,7 +39,7 @@ var TRIAL_DAYS  = 7;
 // Amounts are in kobo (₦1 = 100 kobo)
 function tierFor(amountKobo) {
   var n = amountKobo / 100;
-  if (n >= 50000) return { id: 'lifetime', label: 'Lifetime Partner', days: 999, period: 'for life' };
+  if (n >= 50000) return { id: 'lifetime', label: 'Lifetime Partner', days: 999, period: 'for life, including every new course we add as the school grows' };
   if (n >= 15000) return { id: 'year',     label: 'Year Partner',     days: 365, period: 'for a full year' };
   if (n >= 5000)  return { id: 'quarter',  label: 'Partner',          days: 90,  period: 'for 3 months' };
   return null;    // below ₦5,000: thanked as a supporter, no code
