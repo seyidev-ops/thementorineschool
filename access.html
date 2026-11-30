@@ -66,7 +66,9 @@ document.documentElement.setAttribute("data-theme",r);})();</script>
     <form id="erjForm" novalidate hidden>
       <div class="field"><label for="eName">Full name</label><input id="eName" required autocomplete="name" placeholder="Your full name"></div>
       <div class="field"><label for="eEmail">Email</label><input id="eEmail" type="email" required autocomplete="email" placeholder="you@example.com"></div>
-      <div class="field"><label for="eCode">Your ERJ dashboard code</label><input id="eCode" class="code-input" required autocomplete="off" spellcheck="false" placeholder="ERJM-CORE-2026TI"></div>
+      <div class="field"><label for="eCode">Your ERJ dashboard code</label>
+        <div style="position:relative"><input id="eCode" name="erj-access-code" type="password" class="code-input" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="••••••••" style="padding-right:4.6rem;display:block">
+        <button type="button" id="eShow" aria-label="Show code" style="position:absolute;right:.4rem;top:0;bottom:0;display:flex;align-items:center;background:none;border:0;color:var(--navy);font:500 .8rem 'DM Sans',sans-serif;cursor:pointer;padding:0 .7rem">Show</button></div></div>
       <div class="field"><label for="ePass">Create a password</label><input id="ePass" type="password" minlength="4" required placeholder="••••••••"></div>
       <div class="field"><label for="eCourse">Course to start with (switch any time)</label><select id="eCourse"></select></div>
       <button class="btn" type="submit" style="width:100%;justify-content:center">Activate my 3 months <span class="arr">→</span></button>
@@ -117,6 +119,10 @@ if (!viaErj && student && course && MS.isUnlocked(course) && trainingUrl) {
     'Enter the unique access code for <strong>' + track.name + '</strong>, issued by admissions after your payment is confirmed.';
 }
 
+document.getElementById('eShow').addEventListener('click', function(){
+  var i = document.getElementById('eCode'), on = i.type === 'password';
+  i.type = on ? 'text' : 'password'; this.textContent = on ? 'Hide' : 'Show'; this.setAttribute('aria-label', on ? 'Hide code' : 'Show code');
+});
 /* ERJ activation: name + email + ERJ dashboard code */
 function erjCheck(raw){
   var P = window.ERJPasscode;
