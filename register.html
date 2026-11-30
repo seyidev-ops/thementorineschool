@@ -110,9 +110,8 @@ document.documentElement.setAttribute("data-theme",r);})();</script>
                 <option value="quarter" data-label="Partner — 3 months — ₦5,000">Partner — every course, 3 months — ₦5,000</option>
                 <option value="year" data-label="Year Partner — 1 year — ₦15,000">Year Partner — every course, 1 year — ₦15,000</option>
                 <option value="lifetime" data-label="Lifetime Partner — ₦50,000+">Lifetime Partner — every course, for life — ₦50,000+</option>
-                <option value="erj" data-label="ERJ Foundation — Included (90 days)">ERJ Foundation — Included — 90 days (no extra cost)</option>
               </select>
-              <p id="erjNote" style="display:none;font-size:.78rem;color:var(--accent);margin-top:.5rem;line-height:1.5">Included free with ERJ Remote Job Foundation Training (Stages 1–4). ERJ assigns your track after assessment, then issues your 90-day activation code — no payment here.</p>
+              <p id="erjNote" style="font-size:.8rem;color:var(--ink-soft);margin-top:.5rem">ERJ Foundation student? <a class="link-quiet" href="access.html?via=erj">Activate your 3 months here</a>.</p>
             </div>
             <button class="btn" type="submit" style="width:100%;justify-content:center"><span id="regBtnText">Start my free 7 days</span> <span class="arr">→</span></button>
             <p id="payHelp" style="font-size:.78rem;color:var(--ink-faint);margin-top:.9rem"></p>
@@ -174,13 +173,13 @@ var tier = document.getElementById('rTier');
   if(course && MS.findTrack(course)){ sel.value = course; }
   var plan = q.get('plan');
   if (plan === 'partner') plan = 'year';
+  if (plan === 'erj') { location.replace('access.html?via=erj'); return; }
   if (plan && tier.querySelector('option[value="'+plan+'"]')) tier.value = plan;
   var erjNote = document.getElementById('erjNote');
   var payHelp = document.getElementById('payHelp');
   var btnText = document.getElementById('regBtnText');
   function sync(){
     var v = tier.value;
-    if(erjNote) erjNote.style.display = v === 'erj' ? 'block' : 'none';
     btnText.textContent = v === 'free' ? 'Start my free 7 days' : v === 'erj' ? 'Create my account' : 'Register & continue to Paystack';
     payHelp.textContent = v === 'free' ? 'No card, no payment. One free start per email.' :
       v === 'erj' ? '' : 'Partners get every course. Next you\'ll pay on Paystack, then we email your access code.';

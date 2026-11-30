@@ -8,6 +8,10 @@
  *   • confirm   — called by /partner/thanks.html after Paystack redirects back.
  *                 Asks Paystack whether the payment is real, then records the partner,
  *                 mints an access code tied to their email, and emails it via Brevo.
+ *   • erj       — ERJ Foundation Training students activate with name, email and the code
+ *                 from their ERJ dashboard (ERJM-CORE-… / ERJM-FULL-…). Stored in the "ERJ" tab.
+ *                 3 months, every course. The 3 months run from the FIRST activation of that
+ *                 email, so activating again on a new phone doesn't restart the clock.
  *   • syncPayments (hourly trigger) — catches renewals and anyone who closed the tab
  *                 before the redirect. Same checks, same email. Never emails twice for
  *                 the same Paystack reference.
@@ -48,8 +52,10 @@ function tierFor(amountKobo) {
 var TABS = {
   Students: ['Timestamp', 'Name', 'Email', 'Course', 'Plan', 'Source'],
   Partners: ['Timestamp', 'Name', 'Email', 'Tier', 'Amount (₦)', 'Paystack reference', 'Access code', 'Days', 'Email sent', 'Via'],
-  Birthday: ['Timestamp', 'Name', 'Email', 'Course', 'Source', 'Device time']
+  Birthday: ['Timestamp', 'Name', 'Email', 'Course', 'Source', 'Device time'],
+  ERJ:      ['First activated', 'Name', 'Email', 'Course', 'ERJ code', 'ERJ cohort', 'Last activated', 'Activations']
 };
+var ERJ_DAYS = 90;
 
 /* ============================ setup ============================ */
 function setup() {
@@ -73,6 +79,7 @@ function doPost(e) {
     var action = String(b.action || 'birthday');
     if (action === 'register') return json_(register_(b));
     if (action === 'confirm')  return json_(confirm_(String(b.reference || '')));
+    if (action === 'erj')      return json_(erj_(b));
     if (action === 'birthday') { append_('Birthday', [new Date(), clip_(b.name), lower_(b.email), clip_(b.course), clip_(b.source), clip_(b.at)]); return json_({ ok: true }); }
     return json_({ ok: false, error: 'unknown_action' });
   } catch (err) {
@@ -93,6 +100,26 @@ function register_(b) {
     }
     append_('Students', [new Date(), clip_(b.name), email, clip_(b.course), plan, clip_(b.source || 'register')]);
     return { ok: true, trialUsed: false, trialDays: isFree ? TRIAL_DAYS : 0 };
+  } finally { lock.releaseLock(); }
+}
+
+/* ============================ ERJ students ============================ */
+function erj_(b) {
+  var email = lower_(b.email), code = clip_(b.code).toUpperCase().replace(/\s+/g, '');
+  if (!email || !/^(ERJM-|ERJ-ALL|COHORT)/.test(code)) return { ok: false, error: 'bad_code' };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = tab_('ERJ'), rows = rows_('ERJ');
+    for (var i = 0; i < rows.length; i++) {
+      if (lower_(rows[i][2]) === email) {
+        sh.getRange(i + 2, 7, 1, 2).setValues([[new Date(), Number(rows[i][7] || 1) + 1]]);
+        return { ok: true, firstActivatedAt: new Date(rows[i][0]).toISOString(), days: ERJ_DAYS, again: true };
+      }
+    }
+    var now = new Date();
+    sh.appendRow([now, clip_(b.name), email, clip_(b.course), code, clip_(b.cohort), now, 1]);
+    append_('Students', [now, clip_(b.name), email, clip_(b.course), 'ERJ Partner — 3 months', 'erj']);
+    return { ok: true, firstActivatedAt: now.toISOString(), days: ERJ_DAYS, again: false };
   } finally { lock.releaseLock(); }
 }
 

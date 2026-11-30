@@ -259,6 +259,19 @@ document.documentElement.setAttribute("data-theme",r);})();</script>
   .nav-dd.open .nav-dd-menu{display:block}
   .nav-dd:hover .nav-dd-menu{opacity:1;visibility:visible}
 }
+/* brand blend (index) */
+.partner{background:var(--navy-wash)!important;border-color:color-mix(in srgb,var(--navy) 18%,transparent)!important}
+.partner-badge{color:var(--navy)!important;border-color:color-mix(in srgb,var(--navy) 35%,transparent)!important}
+.partner-route{border-left:3px solid var(--navy);padding-left:1rem}
+.tier .dur{color:var(--navy)}
+.tier.hl{border-color:var(--navy)!important;box-shadow:0 10px 30px color-mix(in srgb,var(--navy) 14%,transparent)}
+.tier-points li::before{border-color:var(--accent)}
+.partner-head .ph-k{color:var(--navy)}
+.how-steps li::marker{color:var(--navy)}
+.pay-details .pay-grid > div{border-top:3px solid var(--leaf)}
+.faq summary::after{color:var(--navy)}
+#faq{background:var(--navy-wash)!important}
+.sa-badge{background:linear-gradient(90deg,var(--navy),var(--accent))!important}
 </style>
 <script>
   window.LIVELINESS = { accent: "#0D8C4F", distance: 14, duration: 900, stagger: 90 };
@@ -320,7 +333,7 @@ document.documentElement.setAttribute("data-theme",r);})();</script>
 
     <p class="lede">Job-ready training for high-demand remote roles — for beginners, professionals levelling up, and founders building their own thing.</p>
     <div class="hero-actions">
-      <a class="btn" href="register.html">Register for a track <span class="arr">→</span></a>
+      <a class="btn" href="register.html?plan=free">Start free for 7 days <span class="arr">→</span></a>
       <a class="link-quiet" href="#courses">Browse the fields</a>
     </div>
     <div class="stats" data-live="stagger">
@@ -480,24 +493,23 @@ document.documentElement.setAttribute("data-theme",r);})();</script>
   <div class="wrap">
     <div class="partner-inner">
       <div data-live="right">
-        <span class="partner-badge">In partnership with Everything Remote Job</span>
-        <h2>Career development, <em class="ac">free</em> with ERJ Foundation Training.</h2>
-        <span class="partner-free">FREE — 90 days of Mentorine access, at no additional cost.</span>
-        <p class="partner-lead"><strong>Everything Remote Job (ERJ)</strong> trains people in Nigeria to find and land dollar-paying remote jobs. Anyone who registers and completes payment for ERJ's <strong>Remote Job Foundation Training (Stages&nbsp;1–4)</strong> gets a full Mentorine self-study career track <strong>free</strong> — 90 days of access, no extra payment. Your ERJ assessment helps pick the track that fits your target role.</p>
-        <p class="partner-note">New to ERJ? <a href="https://everythingremotejob.com/foundationtraining/" target="_blank" rel="noopener">Learn about ERJ Foundation Training →</a><br>Scope: one selected self-study career track — its roadmap, courses and practical exercises. Access runs 90 days from activation.</p>
+        <span class="partner-badge">With Everything Remote Job</span>
+        <h2>ERJ Foundation students learn here <em class="ac">free</em>.</h2>
+        <span class="partner-free">3 months &middot; every course &middot; no extra cost</span>
+        <p class="partner-lead">Paid for ERJ's Remote Job Foundation Training? A 3-month Mentorine partnership is already included.</p>
+        <p class="partner-note">New to ERJ? <a href="https://everythingremotejob.com/foundationtraining/" target="_blank" rel="noopener">See Foundation Training →</a></p>
       </div>
       <div class="partner-routes" data-live="left">
         <div class="partner-route">
-          <span class="pr-k">Already enrolled with ERJ?</span>
-          <span class="pr-t">Activate your included access</span>
-          <span class="pr-d">Use the activation code ERJ issued you after your Foundation payment was confirmed. No extra payment needed.</span>
-          <a class="btn" href="access.html?via=erj">Activate my access <span class="arr">→</span></a>
+          <span class="pr-k">With ERJ?</span>
+          <span class="pr-t">Activate in one step</span>
+          <span class="pr-d">Your name, email and the code from your ERJ dashboard.</span>
+          <a class="btn" href="access.html?via=erj">Activate my 3 months <span class="arr">→</span></a>
         </div>
         <div class="partner-route">
-          <span class="pr-k">Prefer to study independently?</span>
-          <span class="pr-t">Career Development — Self-Study</span>
-          <span class="pr-d">Not an ERJ Foundation participant? Choose a Mentorine track and study at your own pace, separately from ERJ.</span>
-          <a class="link-quiet" href="#pricing">Start free, or partner with us →</a>
+          <span class="pr-k">Not with ERJ?</span>
+          <span class="pr-t">Start any course free for 7 days</span>
+          <a class="link-quiet" href="register.html?plan=free">Start free →</a>
         </div>
       </div>
     </div>
@@ -529,16 +541,12 @@ document.documentElement.setAttribute("data-theme",r);})();</script>
         <p>Yes. A verified certificate of completion is issued when you complete your track's capstone project.</p>
       </details>
       <details>
-        <summary>I enrolled in ERJ Foundation Training — what do I get here?</summary>
-        <p>Everyone who registers and completes payment for Everything Remote Job's Remote Job Foundation Training (Stages 1–4) receives 90 days of career-development access at The Mentorine School at no additional cost. Your ERJ assessment helps identify the track and practical work relevant to your target role.</p>
+        <summary>I'm an ERJ Foundation student. What do I get?</summary>
+        <p>A 3-month Mentorine partnership with every course, at no extra cost. It's included with ERJ's Remote Job Foundation Training (Stages 1–4).</p>
       </details>
       <details>
-        <summary>How long does the included ERJ benefit last, and when does it start?</summary>
-        <p>90 days, counted from the moment you activate your code — not from when it is issued. Your actual expiry date is shown once you activate. The benefit covers one selected self-study career track: its roadmap, available courses and practical exercises.</p>
-      </details>
-      <details>
-        <summary>How do ERJ participants activate the included access?</summary>
-        <p>After your ERJ Foundation payment is confirmed, ERJ assigns your track and issues a unique 90-day activation code. Go to the <a href="access.html?via=erj">activation page</a>, enter the code, and your track unlocks immediately — no extra payment needed.</p>
+        <summary>How do ERJ students activate?</summary>
+        <p>Go to the <a href="access.html?via=erj">ERJ activation page</a> and enter your name, email and the code you use on your ERJ Foundation dashboard. Your 3 months start the first time you activate.</p>
       </details>
       <details>
         <summary>Is "Career Development — Self-Study" the same as ERJ's Foundation Training?</summary>

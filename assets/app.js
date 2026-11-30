@@ -2610,6 +2610,33 @@ window.MS = (function () {
     }).then(function (r) { if (timer) clearTimeout(timer); return r.json(); },
             function (e) { if (timer) clearTimeout(timer); throw e; });
   }
+  /* ERJ Foundation students: name + email + the code from their ERJ dashboard.
+     3 months, every course, counted from the email's FIRST activation. */
+  var ERJ_DAYS = 90;
+  function activateErj(d) {
+    var email = String(d.email || "").toLowerCase().trim();
+    var code = String(d.code || "").toUpperCase().replace(/\s+/g, "");
+    return api("erj", { name: d.name, email: email, course: d.course, code: code, cohort: d.cohort || "" }, 15000)
+      .then(function (r) { if (r && r.ok === false) { var e = new Error(r.error || "erj_failed"); e.code = r.error; throw e; } return r || {}; },
+            function (err) { if (err && err.code) throw err; return {}; })   // offline: start from now
+      .then(function (r) {
+        var start = r.firstActivatedAt ? new Date(r.firstActivatedAt) : new Date();
+        var prev = getStudent(), same = prev && prev.email === email;
+        var s = {
+          name: d.name, email: email, pass: d.pass || (same && prev.pass) || "", course: d.course,
+          tier: "ERJ Partner — 3 months", accessCode: "ERJ:" + code, codeVerified: true, allCourses: true, erj: true,
+          activatedAt: start.toISOString(), expiresAt: new Date(start.getTime() + ERJ_DAYS * 86400000).toISOString(),
+          codeDays: ERJ_DAYS, registeredAt: (same && prev.registeredAt) || new Date().toISOString(),
+          progress: (same && prev.progress) || {}, usedCodes: (same && prev.usedCodes) || []
+        };
+        // a longer partner window already on this device wins
+        if (same && prev.allCourses && prev.expiresAt && new Date(prev.expiresAt) > new Date(s.expiresAt)) {
+          prev.erj = true; saveStudent(prev); sessionStorage.setItem("ms_session", email); return prev;
+        }
+        saveStudent(s); sessionStorage.setItem("ms_session", email);
+        return s;
+      });
+  }
   function confirmPayment(reference) { return api("confirm", { reference: reference }, 30000); }
   function switchCourse(slug) {
     var s = getStudent(); if (!s || !s.allCourses || !findTrack(slug)) return false;
@@ -2952,6 +2979,6 @@ window.MS = (function () {
     revoke: revoke, unrevoke: unrevoke, revokedList: revokedList, adminAuth: adminAuth,
     lastVerifyReason: function () { return lastVerifyReason; },
     // free starter + partners
-    PARTNER: PARTNER, TRIAL_DAYS: TRIAL_DAYS, confirmPayment: confirmPayment, switchCourse: switchCourse
+    PARTNER: PARTNER, TRIAL_DAYS: TRIAL_DAYS, confirmPayment: confirmPayment, activateErj: activateErj, switchCourse: switchCourse
   };
 })();

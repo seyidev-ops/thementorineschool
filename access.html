@@ -63,6 +63,14 @@ document.documentElement.setAttribute("data-theme",r);})();</script>
       </div>
       <button class="btn" type="submit" style="width:100%;justify-content:center">Verify &amp; enter <span class="arr">→</span></button>
     </form>
+    <form id="erjForm" novalidate hidden>
+      <div class="field"><label for="eName">Full name</label><input id="eName" required autocomplete="name" placeholder="Your full name"></div>
+      <div class="field"><label for="eEmail">Email</label><input id="eEmail" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+      <div class="field"><label for="eCode">Your ERJ dashboard code</label><input id="eCode" class="code-input" required autocomplete="off" spellcheck="false" placeholder="ERJM-CORE-2026TI"></div>
+      <div class="field"><label for="ePass">Create a password</label><input id="ePass" type="password" minlength="4" required placeholder="••••••••"></div>
+      <div class="field"><label for="eCourse">Course to start with (switch any time)</label><select id="eCourse"></select></div>
+      <button class="btn" type="submit" style="width:100%;justify-content:center">Activate my 3 months <span class="arr">→</span></button>
+    </form>
     <p id="gateHint" style="font-size:.78rem;color:var(--ink-faint);margin-top:1rem;text-align:center">Codes are issued once per student per course. Need yours? Chat with admissions via the ✆ button.</p>
   </div>
 </div>
@@ -72,32 +80,35 @@ document.documentElement.setAttribute("data-theme",r);})();</script>
 
 <footer class="footer" data-live="off" style="margin-top:0;padding:1.6rem 0 2rem;text-align:center"><div class="wrap" style="justify-content:center"><span>© 2026 Mentorine School by Ona Services Ltd. All rights reserved.</span></div></footer>
 <script src="assets/app.js"></script>
+<script src="https://everythingremotejob.com/erj-passcode.js" defer></script>
 <script>
 MS.initTheme(); MS.initChat();
-var student = MS.session();
-if (!student) location.replace('login.html');
-
 var params = new URLSearchParams(location.search);
 var viaErj = params.get('via') === 'erj';
+var student = MS.session();
+if (!student && !viaErj) location.replace('login.html');
 var course = params.get('course') || (student && student.course);
 var track = MS.findTrack(course);
 var syl = course && MS.getSyllabus(course);
 var trainingUrl = (track && track.training) || (syl && syl.training);
 
-if (student && course && MS.isUnlocked(course) && trainingUrl) {
+if (!viaErj && student && course && MS.isUnlocked(course) && trainingUrl) {
   if (student.course !== course) MS.switchCourse(course);
   location.replace(trainingUrl);
-} else if (student && (!trainingUrl || (student.course !== course && !student.allCourses))) {
+} else if (!viaErj && student && (!trainingUrl || (student.course !== course && !student.allCourses))) {
   // no training portal for this course, or not their course
   location.replace('dashboard.html');
 } else if (viaErj) {
-  document.getElementById('gateTitle').innerHTML = 'Activate your <em class="ac">included access</em>.';
-  document.getElementById('gateSub').innerHTML =
-    'ERJ Foundation participant? Enter the activation code ERJ issued you' +
-    (track ? ' for <strong>' + track.name + '</strong>' : '') +
-    '. Your 90-day Mentorine access begins the moment you activate.';
-  document.getElementById('gateHint').innerHTML =
-    'Included free with Remote Job Foundation Training (Stages 1–4). No extra payment needed. Need your code? Contact ERJ admissions.';
+  document.getElementById('gateTitle').innerHTML = 'ERJ students: <em class="ac">activate here</em>.';
+  document.getElementById('gateSub').innerHTML = 'Use the same code you use on your ERJ Foundation dashboard. You get 3 months with every course, free.';
+  document.getElementById('gateHint').innerHTML = 'No code yet? Ask ERJ admissions on WhatsApp.';
+  document.getElementById('gateForm').hidden = true;
+  document.getElementById('erjForm').hidden = false;
+  document.querySelector('.kicker').textContent = 'ERJ Foundation Training';
+  var ec = document.getElementById('eCourse');
+  ec.innerHTML = MS.CATALOGUE.map(function(c){ return '<optgroup label="'+c.label+'">' + c.tracks.map(function(t){ return '<option value="'+t.slug+'">'+t.name+'</option>'; }).join('') + '</optgroup>'; }).join('');
+  if (course && MS.findTrack(course)) ec.value = course;
+  if (student) { document.getElementById('eName').value = student.name || ''; document.getElementById('eEmail').value = student.email || ''; }
 } else if (student && student.trialStarted && MS.codeStatus().state === 'expired') {
   document.getElementById('gateTitle').innerHTML = 'Your free 7 days <em class="ac">are up</em>.';
   document.getElementById('gateSub').innerHTML = 'Thank you for learning with us. <a class="link-quiet" href="index.html#pricing">Become a partner</a> to open every course again — then enter the code we email you here.';
@@ -105,6 +116,32 @@ if (student && course && MS.isUnlocked(course) && trainingUrl) {
   document.getElementById('gateSub').innerHTML =
     'Enter the unique access code for <strong>' + track.name + '</strong>, issued by admissions after your payment is confirmed.';
 }
+
+/* ERJ activation: name + email + ERJ dashboard code */
+function erjCheck(raw){
+  var P = window.ERJPasscode;
+  if (P && P.validate) {
+    var r = P.validate(raw);
+    if (!r.ok) return { ok:false, why: r.reason === 'unknown-cohort' ? 'That code is not for an ERJ cohort we know. Check it on your ERJ dashboard.' : "That doesn't look like your ERJ Foundation code. Copy it from your ERJ dashboard." };
+    if (!r.stages || r.stages.indexOf('stage4') === -1) return { ok:false, why: 'This ERJ code is not for the Foundation Training (Stages 1–4). Use the code from your Foundation dashboard.' };
+    return { ok:true, code:r.code, cohort: r.cohort ? 'Cohort ' + r.cohort.n : (r.legacy ? 'legacy' : '') };
+  }
+  var c = String(raw||'').toUpperCase().replace(/\s+/g,'');
+  return /^ERJM-(CORE|FULL)-\d{4}[A-Z0-9]{2}$/.test(c) ? { ok:true, code:c, cohort:'' } : { ok:false, why: "That doesn't look like your ERJ Foundation code. Copy it from your ERJ dashboard." };
+}
+document.getElementById('erjForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var errEl = document.getElementById('gateErr'); errEl.style.display = 'none';
+  var name = document.getElementById('eName').value.trim(), email = document.getElementById('eEmail').value.trim();
+  var pass = document.getElementById('ePass').value, chk = erjCheck(document.getElementById('eCode').value);
+  function err(t){ errEl.textContent = t; errEl.style.display = 'block'; }
+  if (!name || !/^\S+@\S+\.\S+$/.test(email) || pass.length < 4) return err('Please fill in your name, a valid email and a password of at least 4 characters.');
+  if (!chk.ok) return err(chk.why);
+  var btn = e.target.querySelector('button[type=submit]'); btn.disabled = true; btn.dataset.label = btn.innerHTML; btn.textContent = 'Activating…';
+  MS.activateErj({ name:name, email:email, pass:pass, code:chk.code, cohort:chk.cohort, course:document.getElementById('eCourse').value })
+    .then(function(){ location.href = 'dashboard.html'; },
+          function(){ btn.disabled = false; btn.innerHTML = btn.dataset.label; err("We couldn't activate that code. Please check it, or chat with us on WhatsApp."); });
+});
 
 document.getElementById('gateForm').addEventListener('submit', function(e){
   e.preventDefault();

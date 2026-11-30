@@ -180,3 +180,27 @@ img{max-width:100%}
 @media (prefers-reduced-motion: reduce){
   .card:hover,.pillar:hover,.price-card:hover,.faq-item:hover,.step:hover,.btn:hover{transform:none}
 }
+
+/* ============================================================
+   BRAND BLEND — the logo's three colours working together:
+   navy (structure: labels, buttons, bands), green (highlights,
+   success, the call to act) and leaf green (a light touch).
+   ============================================================ */
+:root{ --navy:#305D85; --navy-h:#24476A; --leaf:#79C24C;
+  --navy-wash:color-mix(in srgb,#305D85 7%, var(--paper)); }
+html[data-theme="night"]{ --navy:#8FB3D4; --navy-h:#B5CCE2; --leaf:#8FD162;
+  --navy-wash:color-mix(in srgb,#305D85 22%, var(--paper)); }
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:200;
+  background:linear-gradient(90deg,var(--navy) 0%,var(--accent) 55%,var(--leaf) 100%)}
+.kicker{color:var(--navy)}
+.kicker::before{background:linear-gradient(90deg,var(--navy),var(--accent))}
+.btn{background:var(--navy)}
+html[data-theme="night"] .btn{color:#14120F}
+.btn:hover,.btn:active{background:var(--accent);color:#fff}
+.chip-float{background:var(--navy)}
+html[data-theme="night"] .chip-float{color:#14120F}
+.nav-cta{border-color:color-mix(in srgb,var(--navy) 35%,transparent)}
+.link-quiet{text-decoration-color:color-mix(in srgb,var(--navy) 45%,transparent)}
+.field input:focus,.field select:focus{border-color:var(--navy);box-shadow:0 0 0 3px color-mix(in srgb,var(--navy) 14%,transparent)}
+.badge.open{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.footer{border-top:3px solid transparent;border-image:linear-gradient(90deg,var(--navy),var(--accent),var(--leaf)) 1}
