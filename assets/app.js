@@ -2551,7 +2551,7 @@ window.MS = (function () {
      Until the URL is set (or if the network fails), sign-ups wait in a
      queue in the visitor's browser and are sent on their next page load.
      ------------------------------------------------------------------ */
-  var SIGNUP_URL = "https://script.google.com/macros/s/AKfycbw5G8w7_eKhAl2NE0VGLSV8Vt4-le-chMsZWdH35BixUsW8N1xHXo6ro9euE_eQ_3Ps/exec";   // Apps Script "Mentorine Sign-ups" (lordseyii@gmail.com)
+  var SIGNUP_URL = "https://script.google.com/macros/s/AKfycbxsVsv4n0SZXwTj1JWZqITT1vYXly7WnBWDbYX6TM7txugxIansNDNZQ7RNmpzad9A8/exec";   // Apps Script "Mentorine Backend" (mentorineschooltd@gmail.com)
   var SIGNUP_SECRET = "MS-signups-2026";    // must match SECRET in signups-Code.gs
   function signupQueue() {
     try { return JSON.parse(localStorage.getItem("ms_signup_queue")) || []; } catch (e) { return []; }
